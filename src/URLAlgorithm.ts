@@ -3,7 +3,6 @@ import { URLRecord, ParserState, Host, Origin, OpaqueOrigin } from "./interfaces
 import {
   codePoint as infraCodePoint, list as infraList, byteSequence as infraByteSequence
 } from "@oozcitak/infra"
-import { domainToASCII as nodeDomainToASCII, domainToUnicode as nodeDomainToUnicode } from "url"
 
 let _validationErrorCallback: ((message: string) => void) | undefined
 
@@ -2485,33 +2484,23 @@ export function domainToASCII(domain: string, beStrict = false) {
    * 3. If result is a failure value, validation error, return failure.
    * 4. Return result.
    */
-  // Use node.js function
-  const result = nodeDomainToASCII(domain)
+  // Use the platform URL parser
+  let result = ""
+  try {
+    // characters that would be read as URL syntax rather than part of a host
+    if (!/[\u0000- #%/:<>?@[\\\]^|\u007f]/.test(domain)) {
+      const parsed = new globalThis.URL("ws://" + domain)
+      if (parsed.port === "" && parsed.pathname === "/" && parsed.search === "" &&
+        parsed.hash === "" && parsed.username === "" && parsed.password === "") {
+        result = parsed.hostname
+      }
+    }
+  } catch {
+    result = ""
+  }
   if (result === "") {
     validationError("Invalid domain name.")
     return null
-  }
-  return result
-}
-
-/**
- * Converts a domain string to Unicode.
- *
- * @param domain - a domain string
- */
-export function domainToUnicode(domain: string, beStrict = false) {
-  /**
-   * 1. Let result be the result of running Unicode ToUnicode with domain_name
-   * set to domain, CheckHyphens set to false, CheckBidi set to true,
-   * CheckJoiners set to true, UseSTD3ASCIIRules set to false, and
-   * Transitional_Processing set to false.
-   * 2. Signify validation errors for any returned errors, and then,
-   * return result.
-   */
-  // Use node.js function
-  const result = nodeDomainToUnicode(domain)
-  if (result === "") {
-    validationError("Invalid domain name.")
   }
   return result
 }
