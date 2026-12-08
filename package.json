@@ -1,6 +1,6 @@
 {
   "name": "@oozcitak/url",
-  "version": "4.0.1",
+  "version": "5.0.0",
   "keywords": [
     "url",
     "whatwg"
@@ -26,8 +26,8 @@
     "lib/**/*"
   ],
   "dependencies": {
-    "@oozcitak/util": "^11.0.1",
-    "@oozcitak/infra": "^3.0.1"
+    "@oozcitak/util": "^12.0.0",
+    "@oozcitak/infra": "^4.0.0"
   },
   "devDependencies": {
     "@types/node": "^24.7.0",
